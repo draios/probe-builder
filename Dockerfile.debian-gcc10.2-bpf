@@ -1,6 +1,8 @@
 FROM debian:bullseye
 
-RUN apt-get update && apt-get -y --no-install-recommends install \
+# bullseye-security has moved to archive.debian.org; the live mirror no longer serves its pool files
+RUN sed -i 's|http://deb.debian.org/debian-security|http://archive.debian.org/debian-security|g' /etc/apt/sources.list \
+	&& apt-get -o Acquire::Check-Valid-Until=false update && apt-get -y --no-install-recommends install \
 	cmake \
 	g++ \
 	git \
