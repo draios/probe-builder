@@ -1,0 +1,34 @@
+FROM ubuntu:resolute
+
+# Note: as of Dec-2026, ubuntu resolute returns:
+# $ apt list -a gcc-15
+# gcc-15/resolute 15.2.0-16ubuntu1 amd64
+#
+# clang-14 is no longer available on resolute (oldest is clang-17)
+
+RUN \
+	apt-get update && \
+	apt-get -y --no-install-recommends install \
+		cmake \
+		g++-15 \
+		git \
+		kmod \
+		libc6-dev \
+		libelf-dev \
+		make \
+		pkg-config \
+		clang-17 \
+		llvm-17 \
+		&& apt-get clean
+
+RUN update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-15 15 && \
+    update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-15 15
+
+# Enforce usage of the oldest available clang, since newer
+# versions seem to raise a lot of verifier issues
+ENV CLANG clang-17
+ENV LLC llc-17
+
+ADD builder-entrypoint.sh /
+WORKDIR /build/probe
+ENTRYPOINT [ "/builder-entrypoint.sh" ]
